@@ -1,0 +1,24 @@
+{
+  "name": "Flappy E92: Drift or Die",
+  "short_name": "Flappy E92",
+  "description": "¡Haz clic para acelerar y esquivar obstáculos con tu BMW E92!",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#1a1a2e",
+  "theme_color": "#1a1a2e",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

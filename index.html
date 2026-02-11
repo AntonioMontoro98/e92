@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Flappy E92: Drift or Die</title>
+    <!-- PWA -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#1a1a2e">
+    <!-- Apple PWA -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Flappy E92">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            min-height: 100dvh;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            overflow: hidden;
+            touch-action: manipulation;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
+            padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+        }
+
+        #gameContainer {
+            position: relative;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            border-radius: 15px;
+            overflow: hidden;
+            max-width: 100vw;
+            max-height: 100vh;
+            max-height: 100dvh;
+        }
+
+        #gameCanvas {
+            display: block;
+            background: linear-gradient(180deg, #2c3e50 0%, #34495e 50%, #1a252f 100%);
+            cursor: pointer;
+            width: 100%;
+            height: 100%;
+        }
+
+        #score {
+            position: absolute;
+            top: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 48px;
+            font-weight: bold;
+            color: #fff;
+            text-shadow: 0 0 20px rgba(52, 152, 219, 0.8),
+                0 0 40px rgba(52, 152, 219, 0.5),
+                0 4px 8px rgba(0, 0, 0, 0.5);
+            z-index: 10;
+            font-family: 'Arial Black', sans-serif;
+        }
+
+        #gameOver {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.9);
+            padding: 40px 60px;
+            border-radius: 20px;
+            text-align: center;
+            display: none;
+            z-index: 100;
+            border: 3px solid #e74c3c;
+            box-shadow: 0 0 40px rgba(231, 76, 60, 0.6);
+        }
+
+        #gameOver h1 {
+            color: #e74c3c;
+            font-size: 48px;
+            margin-bottom: 20px;
+            text-shadow: 0 0 20px rgba(231, 76, 60, 0.8);
+        }
+
+        #gameOver p {
+            color: #ecf0f1;
+            font-size: 24px;
+            margin: 15px 0;
+        }
+
+        #gameOver #funnyMessage {
+            color: #f39c12;
+            font-style: italic;
+            font-size: 20px;
+            margin: 20px 0;
+        }
+
+        #restartBtn {
+            margin-top: 25px;
+            padding: 15px 40px;
+            font-size: 22px;
+            font-weight: bold;
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 20px rgba(52, 152, 219, 0.4);
+        }
+
+        #restartBtn:hover {
+            background: linear-gradient(135deg, #2980b9, #3498db);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(52, 152, 219, 0.6);
+        }
+
+        #restartBtn:active {
+            transform: translateY(0);
+        }
+
+        #startScreen {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.85);
+            padding: 50px;
+            border-radius: 20px;
+            text-align: center;
+            z-index: 50;
+            border: 3px solid #3498db;
+            box-shadow: 0 0 40px rgba(52, 152, 219, 0.6);
+        }
+
+        #startScreen h1 {
+            color: #3498db;
+            font-size: 52px;
+            margin-bottom: 15px;
+            text-shadow: 0 0 20px rgba(52, 152, 219, 0.8);
+        }
+
+        #startScreen h2 {
+            color: #e74c3c;
+            font-size: 32px;
+            margin-bottom: 30px;
+            font-style: italic;
+        }
+
+        #startScreen p {
+            color: #ecf0f1;
+            font-size: 20px;
+            margin: 15px 0;
+        }
+
+        #startBtn {
+            margin-top: 30px;
+            padding: 18px 50px;
+            font-size: 24px;
+            font-weight: bold;
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 20px rgba(46, 204, 113, 0.4);
+        }
+
+        #startBtn:hover {
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(46, 204, 113, 0.6);
+        }
+    </style>
+</head>
+
+<body>
+    <div id="gameContainer">
+        <canvas id="gameCanvas" width="800" height="600"></canvas>
+        <div id="score">0</div>
+
+        <div id="startScreen">
+            <h1>🏎️ Flappy E92</h1>
+            <h2>Drift or Die</h2>
+            <p>Haz clic para acelerar y esquivar obstáculos</p>
+            <p>¡Survive a la vida del E92!</p>
+            <button id="startBtn">ARRANCAR MOTOR</button>
+        </div>
+
+        <div id="gameOver">
+            <h1>💥 GAME OVER 💥</h1>
+            <p id="funnyMessage"></p>
+            <p>Puntuación: <span id="finalScore">0</span></p>
+            <p>Mejor Puntuación: <span id="bestScore">0</span></p>
+            <button id="restartBtn">REINTENTAR</button>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const scoreElement = document.getElementById('score');
+        const gameOverScreen = document.getElementById('gameOver');
+        const startScreen = document.getElementById('startScreen');
+        const finalScoreElement = document.getElementById('finalScore');
+        const bestScoreElement = document.getElementById('bestScore');
+        const funnyMessageElement = document.getElementById('funnyMessage');
+        const restartBtn = document.getElementById('restartBtn');
+        const startBtn = document.getElementById('startBtn');
+
+        // Game configuration
+        const GRAVITY = 0.5;
+        const JUMP_STRENGTH = -9;
+        const OBSTACLE_SPEED = 3;
+        const OBSTACLE_GAP = 180;
+        const OBSTACLE_INTERVAL = 150;
+
+        // Game state
+        let gameStarted = false;
+        let gameRunning = false;
+        let score = 0;
+        let bestScore = localStorage.getItem('bestScore') || 0;
+        let frameCount = 0;
+
+        // Funny messages for Game Over
+        const funnyMessages = [
+            "Junta de culata rota 💸",
+            "Te has comido el árbol 🌳",
+            "Vanos Failure ⚠️",
+            "Motor fundido 🔥",
+            "Turbo lag mortal 💨",
+            "Se te ha ido el tren trasero 🔄",
+            "Fuga de aceite crítica 💧",
+            "Inyectores obstruidos 💉",
+            "Check Engine permanente ⚠️",
+            "El AMG te ha adelantado 🚗",
+            "Coche eléctrico superior detectado 🔋",
+            "Bomba de agua KO 💦"
+        ];
+
+        // Car object (BMW E92)
+        const carImage = new Image();
+        carImage.src = 'e92.png';
+
+        const car = {
+            x: 150,
+            y: canvas.height / 2,
+            width: 80,
+            height: 45,
+            velocity: 0,
+            rotation: 0,
+
+            draw() {
+                ctx.save();
+                ctx.translate(this.x + this.width / 2, this.y + this.height / 2);
+                ctx.rotate(this.rotation);
+
+                // Draw BMW E92 image
+                ctx.drawImage(carImage, -this.width / 2, -this.height / 2, this.width, this.height);
+
+                ctx.restore();
+
+                // Hitbox for debugging (comment out in production)
+                // ctx.strokeStyle = 'red';
+                // ctx.strokeRect(this.x, this.y, this.width, this.height);
+            },
+
+            update() {
+                this.velocity += GRAVITY;
+                this.y += this.velocity;
+
+                // Rotation based on velocity
+                this.rotation = Math.min(Math.max(this.velocity * 0.05, -0.5), 0.5);
+
+                // Prevent going out of bounds
+                if (this.y < 0) {
+                    this.y = 0;
+                    this.velocity = 0;
+                }
+                if (this.y + this.height > canvas.height - 60) {
+                    this.y = canvas.height - 60 - this.height;
+                    this.velocity = 0;
+                    endGame();
+                }
+            },
+
+            jump() {
+                this.velocity = JUMP_STRENGTH;
+            },
+
+            reset() {
+                this.y = canvas.height / 2;
+                this.velocity = 0;
+                this.rotation = 0;
+            }
+        };
+
+        // Obstacle types
+        const obstacleTypes = [
+            { emoji: '🌳', size: 50, color: '#27ae60', name: 'tree' },
+            { emoji: '🔋', size: 45, color: '#3498db', name: 'electric' },
+            { emoji: '⚠️', size: 45, color: '#f39c12', name: 'warning' },
+            { emoji: '💧', size: 40, color: '#2980b9', name: 'oil' }
+        ];
+
+        // Obstacles array
+        let obstacles = [];
+
+        class Obstacle {
+            constructor(x) {
+                this.x = x;
+                this.type = obstacleTypes[Math.floor(Math.random() * obstacleTypes.length)];
+                this.topHeight = Math.random() * (canvas.height - OBSTACLE_GAP - 150) + 50;
+                this.bottomY = this.topHeight + OBSTACLE_GAP;
+                this.width = 60;
+                this.passed = false;
+            }
+
+            draw() {
+                // Top obstacle
+                for (let i = 0; i < Math.ceil(this.topHeight / this.type.size); i++) {
+                    ctx.font = `${this.type.size}px Arial`;
+                    ctx.textAlign = 'center';
+                    ctx.fillText(this.type.emoji, this.x + this.width / 2, i * this.type.size + this.type.size / 2);
+                }
+
+                // Bottom obstacle
+                for (let i = 0; i < Math.ceil((canvas.height - 60 - this.bottomY) / this.type.size); i++) {
+                    ctx.font = `${this.type.size}px Arial`;
+                    ctx.textAlign = 'center';
+                    ctx.fillText(this.type.emoji, this.x + this.width / 2, this.bottomY + i * this.type.size + this.type.size / 2);
+                }
+
+                // Hitbox for debugging
+                // ctx.strokeStyle = 'blue';
+                // ctx.strokeRect(this.x, 0, this.width, this.topHeight);
+                // ctx.strokeRect(this.x, this.bottomY, this.width, canvas.height - 60 - this.bottomY);
+            }
+
+            update() {
+                this.x -= OBSTACLE_SPEED;
+            }
+
+            isOffScreen() {
+                return this.x + this.width < 0;
+            }
+
+            collidesWith(car) {
+                const carLeft = car.x + 10;
+                const carRight = car.x + car.width - 10;
+                const carTop = car.y + 5;
+                const carBottom = car.y + car.height - 5;
+
+                const obstacleLeft = this.x;
+                const obstacleRight = this.x + this.width;
+
+                // Check horizontal overlap
+                if (carRight > obstacleLeft && carLeft < obstacleRight) {
+                    // Check collision with top or bottom obstacle
+                    if (carTop < this.topHeight || carBottom > this.bottomY) {
+                        return true;
+                    }
+                }
+                return false;
+            }
+
+            updateScore() {
+                if (!this.passed && this.x + this.width < car.x) {
+                    this.passed = true;
+                    score++;
+                    scoreElement.textContent = score;
+                }
+            }
+        }
+
+        // Road markings
+        let roadMarkings = [];
+        for (let i = 0; i < 20; i++) {
+            roadMarkings.push({
+                x: i * 60,
+                y: canvas.height - 30
+            });
+        }
+
+        function drawBackground() {
+            // Gradient background
+            const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            gradient.addColorStop(0, '#2c3e50');
+            gradient.addColorStop(0.5, '#34495e');
+            gradient.addColorStop(1, '#1a252f');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Road
+            ctx.fillStyle = '#1a1a1a';
+            ctx.fillRect(0, canvas.height - 60, canvas.width, 60);
+
+            // Road markings
+            ctx.fillStyle = '#f39c12';
+            roadMarkings.forEach(marking => {
+                ctx.fillRect(marking.x, marking.y, 40, 4);
+            });
+
+            // Side lines
+            ctx.fillStyle = '#ecf0f1';
+            ctx.fillRect(0, canvas.height - 60, canvas.width, 3);
+            ctx.fillRect(0, canvas.height - 3, canvas.width, 3);
+        }
+
+        function updateRoadMarkings() {
+            roadMarkings.forEach(marking => {
+                marking.x -= OBSTACLE_SPEED;
+                if (marking.x < -40) {
+                    marking.x = canvas.width;
+                }
+            });
+        }
+
+        function updateObstacles() {
+            // Create new obstacles
+            if (frameCount % OBSTACLE_INTERVAL === 0) {
+                obstacles.push(new Obstacle(canvas.width));
+            }
+
+            // Update and draw obstacles
+            obstacles.forEach((obstacle, index) => {
+                obstacle.update();
+                obstacle.draw();
+                obstacle.updateScore();
+
+                // Check collision
+                if (obstacle.collidesWith(car)) {
+                    endGame();
+                }
+
+                // Remove off-screen obstacles
+                if (obstacle.isOffScreen()) {
+                    obstacles.splice(index, 1);
+                }
+            });
+        }
+
+        function gameLoop() {
+            if (!gameRunning) return;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            drawBackground();
+            updateRoadMarkings();
+            updateObstacles();
+
+            car.update();
+            car.draw();
+
+            frameCount++;
+            requestAnimationFrame(gameLoop);
+        }
+
+        function startGame() {
+            gameStarted = true;
+            gameRunning = true;
+            score = 0;
+            frameCount = 0;
+            obstacles = [];
+            car.reset();
+            scoreElement.textContent = score;
+            startScreen.style.display = 'none';
+            gameOverScreen.style.display = 'none';
+            gameLoop();
+        }
+
+        function endGame() {
+            if (!gameRunning) return;
+
+            gameRunning = false;
+
+            // Update best score
+            if (score > bestScore) {
+                bestScore = score;
+                localStorage.setItem('bestScore', bestScore);
+            }
+
+            // Show game over screen
+            finalScoreElement.textContent = score;
+            bestScoreElement.textContent = bestScore;
+            funnyMessageElement.textContent = funnyMessages[Math.floor(Math.random() * funnyMessages.length)];
+            gameOverScreen.style.display = 'block';
+        }
+
+        // Event listeners
+        canvas.addEventListener('click', () => {
+            if (!gameStarted) {
+                startGame();
+            } else if (gameRunning) {
+                car.jump();
+            }
+        });
+
+        canvas.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            if (!gameStarted) {
+                startGame();
+            } else if (gameRunning) {
+                car.jump();
+            }
+        });
+
+        startBtn.addEventListener('click', startGame);
+
+        restartBtn.addEventListener('click', () => {
+            startGame();
+        });
+
+        // Keyboard support
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space') {
+                e.preventDefault();
+                if (!gameStarted) {
+                    startGame();
+                } else if (gameRunning) {
+                    car.jump();
+                }
+            }
+        });
+
+        // Responsive canvas sizing
+        function resizeCanvas() {
+            const maxW = window.innerWidth;
+            const maxH = window.innerHeight;
+            const aspect = 800 / 600; // original aspect
+            let w, h;
+            if (maxW / maxH > aspect) {
+                h = maxH;
+                w = h * aspect;
+            } else {
+                w = maxW;
+                h = w / aspect;
+            }
+            const container = document.getElementById('gameContainer');
+            container.style.width = w + 'px';
+            container.style.height = h + 'px';
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        // Initialize
+        drawBackground();
+        car.draw();
+        bestScoreElement.textContent = bestScore;
+
+        // Register Service Worker
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('./sw.js')
+                .then(() => console.log('SW registered'))
+                .catch(err => console.log('SW error:', err));
+        }
+    </script>
+</body>
+
+</html>
